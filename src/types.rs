@@ -146,3 +146,33 @@ impl std::fmt::Display for HealthStatus {
         }
     }
 }
+
+impl HealthStatus {
+    /// Returns true if component is active and capable of serving requests
+    pub fn is_operational(&self) -> bool {
+        matches!(self, Self::Healthy | Self::Degraded(_))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_health_status_operational() {
+        assert!(HealthStatus::Healthy.is_operational());
+        assert!(HealthStatus::Degraded("high latency".to_string()).is_operational());
+        assert!(!HealthStatus::Offline.is_operational());
+    }
+
+    #[test]
+    fn test_health_status_display() {
+        assert_eq!(HealthStatus::Healthy.to_string(), "healthy");
+        assert_eq!(HealthStatus::Offline.to_string(), "offline");
+        assert_eq!(
+            HealthStatus::Degraded("audio buffer underrun".to_string()).to_string(),
+            "degraded: audio buffer underrun"
+        );
+    }
+}
+
