@@ -165,6 +165,11 @@ impl HealthStatus {
             _ => None,
         }
     }
+
+    /// Returns true if component is completely offline
+    pub fn is_offline(&self) -> bool {
+        matches!(self, Self::Offline)
+    }
 }
 
 #[cfg(test)]
@@ -199,6 +204,7 @@ mod tests {
 
         let offline = HealthStatus::Offline;
         assert!(!offline.is_healthy());
+        assert!(offline.is_offline());
         assert_eq!(offline.degradation_reason(), None);
     }
 }
