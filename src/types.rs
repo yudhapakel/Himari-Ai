@@ -152,6 +152,19 @@ impl HealthStatus {
     pub fn is_operational(&self) -> bool {
         matches!(self, Self::Healthy | Self::Degraded(_))
     }
+
+    /// Returns true if component is completely healthy without degradation
+    pub fn is_healthy(&self) -> bool {
+        matches!(self, Self::Healthy)
+    }
+
+    /// Returns degradation details if component is in degraded state
+    pub fn degradation_reason(&self) -> Option<&str> {
+        match self {
+            Self::Degraded(reason) => Some(reason.as_str()),
+            _ => None,
+        }
+    }
 }
 
 #[cfg(test)]
@@ -174,5 +187,18 @@ mod tests {
             "degraded: audio buffer underrun"
         );
     }
-}
+    #[test]
+    fn test_health_status_helpers() {
+        let healthy = HealthStatus::Healthy;
+        assert!(healthy.is_healthy());
+        assert_eq!(healthy.degradation_reason(), None);
 
+        let degraded = HealthStatus::Degraded("gpu thermal throttling".to_string());
+        assert!(!degraded.is_healthy());
+        assert_eq!(degraded.degradation_reason(), Some("gpu thermal throttling"));
+
+        let offline = HealthStatus::Offline;
+        assert!(!offline.is_healthy());
+        assert_eq!(offline.degradation_reason(), None);
+    }
+}
