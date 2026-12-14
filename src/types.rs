@@ -170,6 +170,14 @@ impl HealthStatus {
     pub fn is_offline(&self) -> bool {
         matches!(self, Self::Offline)
     }
+
+    pub fn as_str(&self) -> &str {
+        match self {
+            Self::Healthy => "healthy",
+            Self::Degraded(_) => "degraded",
+            Self::Offline => "offline",
+        }
+    }
 }
 
 #[cfg(test)]
@@ -206,5 +214,9 @@ mod tests {
         assert!(!offline.is_healthy());
         assert!(offline.is_offline());
         assert_eq!(offline.degradation_reason(), None);
+
+        assert_eq!(healthy.as_str(), "healthy");
+        assert_eq!(degraded.as_str(), "degraded");
+        assert_eq!(offline.as_str(), "offline");
     }
 }
